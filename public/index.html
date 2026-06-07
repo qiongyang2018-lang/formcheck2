@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FormCheck AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a08;
+  --bg2: #111110;
+  --bg3: #1a1a18;
+  --card: #161614;
+  --line: rgba(255,255,255,0.06);
+  --line2: rgba(255,255,255,0.10);
+  --text: #f0ede8;
+  --text2: #a09d98;
+  --text3: #5a5855;
+  --lime: #c8f230;
+  --lime2: #a8d818;
+  --lime-dim: rgba(200,242,48,0.08);
+  --lime-dim2: rgba(200,242,48,0.14);
+  --red: #ff5a52;
+  --red-dim: rgba(255,90,82,0.12);
+  --amber: #f5a623;
+  --amber-dim: rgba(245,166,35,0.12);
+  --green: #34d47a;
+  --green-dim: rgba(52,212,122,0.10);
+  --blue: #4fa3e0;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── NOISE OVERLAY ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: .4;
+}
+
+.shell {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 20px 100px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── HEADER ── */
+.header {
+  display: flex;
+  align-items: center;
+  padding: 28px 0 32px;
+  gap: 12px;
+}
+
+.logo-mark {
+  width: 38px; height: 38px;
+  background: var(--lime);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.logo-mark svg { width: 20px; height: 20px; }
+
+.brand-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.3px;
+}
+
+.header-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+
+.badge {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
+  border: 0.5px solid var(--line2);
+  border-radius: 4px;
+  padding: 3px 8px;
+  letter-spacing: .8px;
+}
+
+/* ── HERO ── */
+.hero {
+  padding: 0 0 36px;
+}
+.hero-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--lime);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hero-eyebrow::before {
+  content: '';
+  width: 20px; height: 1px;
+  background: var(--lime);
+  display: inline-block;
+}
+.hero-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(32px, 7vw, 46px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -1.5px;
+  margin-bottom: 14px;
+  color: var(--text);
+}
+.hero-title em {
+  font-style: normal;
+  color: var(--lime);
+}
+.hero-sub {
+  font-size: 14px;
+  color: var(--text2);
+  line-height: 1.7;
+  max-width: 420px;
+}
+
+/* ── STEP BAR ── */
+.stepbar {
+  display: flex;
+  align-items: center;
+  margin-bottom: 28px;
+  gap: 0;
+}
+.si {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--text3);
+  transition: color .3s;
+}
+.si.active { color: var(--text); }
+.si.done { color: var(--lime); }
+.snum {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--line2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 500;
+  background: var(--card);
+  font-family: 'DM Mono', monospace;
+  transition: all .3s;
+}
+.si.active .snum { background: var(--lime); color: var(--bg); border-color: var(--lime); }
+.si.done .snum { background: var(--lime); color: var(--bg); border-color: var(--lime); font-size: 11px; }
+.slabel { font-size: 11px; }
+.sline { flex: 1; height: 1px; background: var(--line2); margin: 0 10px; transition: background .3s; }
+.sline.done { background: var(--lime); }
+
+/* ── PANELS ── */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* ── SECTION LABELS ── */
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.sec-label {
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: .2px;
+}
+.sec-sub { font-size: 12px; color: var(--text3); }
+
+/* ── MOVEMENT CATEGORIES ── */
+.cat-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.cat-tab {
+  font-size: 12px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  border: 0.5px solid var(--line2);
+  background: transparent;
+  color: var(--text2);
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: all .15s;
+}
+.cat-tab:hover { border-color: var(--text3); color: var(--text); }
+.cat-tab.on { background: var(--lime-dim2); border-color: var(--lime); color: var(--lime); }
+
+/* ── MOVEMENT GRID ── */
+.move-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.move-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 10px 12px;
+  cursor: pointer;
+  transition: all .2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  overflow: hidden;
+  font-family: inherit;
+}
+.move-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--lime-dim);
+  opacity: 0;
+  transition: opacity .2s;
+}
+.move-card:hover { border-color: var(--line2); transform: translateY(-1px); }
+.move-card:hover::before { opacity: 1; }
+.move-card.on { border-color: var(--lime); background: var(--lime-dim2); }
+.move-card.on::before { opacity: 0; }
+.move-icon {
+  width: 40px; height: 40px;
+  background: var(--bg3);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  transition: background .2s;
+}
+.move-card.on .move-icon { background: rgba(200,242,48,0.15); }
+.move-name {
+  font-size: 11px;
+  color: var(--text2);
+  text-align: center;
+  line-height: 1.3;
+  font-weight: 400;
+  transition: color .2s;
+}
+.move-card.on .move-name { color: var(--lime); font-weight: 500; }
+.move-tag {
+  font-size: 9px;
+  font-family: 'DM Mono', monospace;
+  color: var(--text3);
+  background: var(--bg3);
+  border-radius: 3px;
+  padding: 1px 5px;
+}
+.move-card.on .move-tag { background: rgba(200,242,48,0.15); color: var(--lime); }
+
+/* ── UPLOAD ZONE ── */
+.upload-wrap {
+  border: 1.5px dashed var(--line2);
+  border-radius: 16px;
+  padding: 44px 24px;
+  text-align: center;
+  cursor: pointer;
+  background: var(--card);
+  position: relative;
+  transition: all .2s;
+  overflow: hidden;
+}
+.upload-wrap::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 0%, var(--lime-dim) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity .3s;
+}
+.upload-wrap:hover, .upload-wrap.over {
+  border-color: var(--lime);
+}
+.upload-wrap:hover::before, .upload-wrap.over::before { opacity: 1; }
+.upload-wrap input {
+  position: absolute; inset: 0;
+  opacity: 0; cursor: pointer;
+  width: 100%; height: 100%;
+}
+.upload-icon {
+  width: 60px; height: 60px;
+  background: var(--bg3);
+  border: 1px solid var(--line2);
+  border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 16px;
+  font-size: 28px;
+  position: relative; z-index: 1;
+  transition: all .2s;
+}
+.upload-wrap:hover .upload-icon { border-color: var(--lime); color: var(--lime); }
+.upload-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 6px;
+  position: relative; z-index: 1;
+}
+.upload-sub {
+  font-size: 13px;
+  color: var(--text3);
+  margin-bottom: 16px;
+  position: relative; z-index: 1;
+}
+.fmt-row {
+  display: flex; gap: 6px; justify-content: center;
+  position: relative; z-index: 1;
+}
+.fmt {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
+  border: 0.5px solid var(--line2);
+  border-radius: 4px;
+  padding: 3px 8px;
+  background: var(--bg3);
+}
+
+/* ── PREVIEW ── */
+.preview-card {
+  background: var(--card);
+  border: 1px solid var(--line2);
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.preview-media { background: #000; min-height: 180px; display: flex; align-items: center; justify-content: center; }
+.preview-media img, .preview-media video { width: 100%; max-height: 340px; object-fit: contain; display: block; }
+.preview-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 11px 16px;
+  border-top: 1px solid var(--line);
+}
+.preview-fname {
+  font-size: 12px; color: var(--text3);
+  display: flex; align-items: center; gap: 6px;
+}
+.resel {
+  font-size: 12px; color: var(--text3);
+  background: none; border: none; cursor: pointer;
+  font-family: inherit; text-decoration: underline;
+  transition: color .15s;
+}
+.resel:hover { color: var(--text); }
+
+/* ── SELECTED MOVEMENT TAG ── */
+.selected-move-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--lime-dim2);
+  border: 1px solid rgba(200,242,48,0.2);
+  border-radius: 8px;
+  padding: 7px 12px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  color: var(--lime);
+  font-weight: 500;
+}
+
+/* ── BUTTONS ── */
+.btn-lime {
+  width: 100%;
+  padding: 15px;
+  background: var(--lime);
+  color: var(--bg);
+  border: none;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: 'Syne', sans-serif;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: all .2s;
+  letter-spacing: -0.2px;
+  margin-top: 14px;
+}
+.btn-lime:hover { background: var(--lime2); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(200,242,48,0.2); }
+.btn-lime:active { transform: translateY(0); }
+.btn-lime:disabled { opacity: .3; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.btn-ghost {
+  width: 100%;
+  padding: 13px;
+  background: transparent;
+  color: var(--text2);
+  border: 1px solid var(--line2);
+  border-radius: 12px;
+  font-size: 14px;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  transition: all .15s;
+  margin-top: 10px;
+}
+.btn-ghost:hover { border-color: var(--text3); color: var(--text); }
+
+/* ── LOADING ── */
+.load-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60px 20px;
+  gap: 20px;
+}
+
+.load-ring-outer {
+  width: 56px; height: 56px;
+  position: relative;
+}
+.load-ring {
+  width: 56px; height: 56px;
+  border: 2px solid var(--line2);
+  border-top-color: var(--lime);
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.load-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.3px;
+}
+.load-sub {
+  font-size: 13px;
+  color: var(--text3);
+  font-family: 'DM Mono', monospace;
+  letter-spacing: .3px;
+}
+
+.load-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 260px;
+}
+.lstep {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text3);
+  opacity: .3;
+  transition: opacity .4s;
+}
+.lstep.active { opacity: 1; color: var(--text); }
+.lstep.done { opacity: .6; color: var(--lime); }
+.ldot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--line2);
+  flex-shrink: 0;
+  transition: background .3s;
+}
+.lstep.active .ldot { background: var(--lime); box-shadow: 0 0 8px var(--lime); }
+.lstep.done .ldot { background: var(--lime); }
+
+/* ── RESULT ── */
+.result-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* score card */
+.score-card {
+  background: linear-gradient(135deg, #1c1c18 0%, #131312 100%);
+  border: 1px solid var(--line2);
+  border-radius: 18px;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.score-card::before {
+  content: '';
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(200,242,48,0.06) 0%, transparent 70%);
+}
+.score-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 100%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--lime), transparent);
+  opacity: .15;
+}
+
+.dial-wrap { flex-shrink: 0; position: relative; width: 90px; height: 90px; }
+.dial-wrap svg { width: 90px; height: 90px; transform: rotate(-90deg); }
+.dial-track { fill: none; stroke: rgba(255,255,255,.06); stroke-width: 5; }
+.dial-fill {
+  fill: none;
+  stroke: var(--lime);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 226.2;
+  stroke-dashoffset: 226.2;
+  transition: stroke-dashoffset 1.4s cubic-bezier(.34,1.1,.64,1);
+  filter: drop-shadow(0 0 6px rgba(200,242,48,.5));
+}
+.dial-inner {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+.dial-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 26px; font-weight: 800;
+  color: var(--lime);
+  line-height: 1;
+  letter-spacing: -1px;
+}
+.dial-denom { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; }
+
+.score-right { flex: 1; z-index: 1; }
+.score-grade {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px; font-weight: 800;
+  color: var(--text);
+  margin-bottom: 2px;
+  letter-spacing: -0.4px;
+}
+.score-move { font-size: 12px; color: var(--text3); margin-bottom: 14px; font-family: 'DM Mono', monospace; }
+.dim-rows { display: flex; flex-direction: column; gap: 6px; }
+.dim-r { display: flex; align-items: center; gap: 9px; }
+.dim-l { font-size: 11px; color: var(--text3); width: 38px; }
+.dim-bar { flex: 1; height: 3px; background: rgba(255,255,255,.06); border-radius: 2px; overflow: hidden; }
+.dim-fill { height: 100%; background: var(--lime); border-radius: 2px; width: 0; transition: width 1.4s cubic-bezier(.34,1.1,.64,1); }
+.dim-v { font-size: 10px; color: var(--text3); font-family: 'DM Mono', monospace; width: 24px; text-align: right; }
+
+/* section cards */
+.sec-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: border-color .2s;
+}
+.sec-card:hover { border-color: var(--line2); }
+
+.sc-head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--line);
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.sc-head .icon { font-size: 16px; }
+
+.overview-text {
+  padding: 14px 16px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--text2);
+}
+
+/* issues */
+.issue-item {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.issue-item:last-child { border-bottom: none; }
+.issue-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0; margin-top: 5px;
+}
+.d-h { background: var(--red); box-shadow: 0 0 6px rgba(255,90,82,.5); }
+.d-m { background: var(--amber); box-shadow: 0 0 6px rgba(245,166,35,.4); }
+.d-l { background: var(--green); box-shadow: 0 0 6px rgba(52,212,122,.4); }
+.issue-body {}
+.issue-tag {
+  font-size: 10px; font-weight: 600;
+  letter-spacing: .8px; text-transform: uppercase;
+  margin-bottom: 3px;
+  font-family: 'DM Mono', monospace;
+}
+.t-h { color: var(--red); }
+.t-m { color: var(--amber); }
+.t-l { color: var(--green); }
+.issue-txt { font-size: 13px; color: var(--text2); line-height: 1.65; }
+.issue-txt strong { color: var(--text); font-weight: 500; }
+
+.legend-row {
+  display: flex; gap: 12px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+}
+.leg { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text3); }
+.leg-dot { width: 6px; height: 6px; border-radius: 50%; }
+
+/* tips */
+.tip-item {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.tip-item:last-child { border-bottom: none; }
+.tip-n {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; color: var(--text3);
+  min-width: 18px; margin-top: 2px;
+}
+.tip-txt { font-size: 13px; color: var(--text2); line-height: 1.65; }
+
+/* pose diagram */
+.pose-wrap {
+  padding: 20px;
+  background: var(--bg2);
+  position: relative;
+}
+.pose-wrap svg { width: 100%; display: block; }
+.pose-legend-row {
+  display: flex; gap: 14px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+}
+.pose-leg { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text3); }
+.pose-leg-line { width: 22px; height: 2px; border-radius: 1px; }
+
+/* err */
+.err-banner {
+  background: var(--red-dim);
+  border: 1px solid rgba(255,90,82,.2);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 13px;
+  color: #ff8a84;
+  display: flex; align-items: center; gap: 8px;
+  margin-top: 12px;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-up { animation: fadeUp .5s ease forwards; }
+.fade-up-1 { animation: fadeUp .5s .1s ease both; }
+.fade-up-2 { animation: fadeUp .5s .2s ease both; }
+.fade-up-3 { animation: fadeUp .5s .3s ease both; }
+.fade-up-4 { animation: fadeUp .5s .4s ease both; }
+.fade-up-5 { animation: fadeUp .5s .5s ease both; }
+.fade-up-6 { animation: fadeUp .5s .6s ease both; }
+
+/* ── HIDDEN CATS ── */
+.move-card[data-cat] { display: flex; }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="logo-mark">
+      <svg viewBox="0 0 20 20" fill="none">
+        <rect x="2" y="8" width="16" height="4" rx="2" fill="#0a0a08"/>
+        <rect x="0" y="6" width="3" height="8" rx="1.5" fill="#0a0a08"/>
+        <rect x="17" y="6" width="3" height="8" rx="1.5" fill="#0a0a08"/>
+        <rect x="4" y="4" width="2" height="12" rx="1" fill="#0a0a08"/>
+        <rect x="14" y="4" width="2" height="12" rx="1" fill="#0a0a08"/>
+      </svg>
+    </div>
+    <span class="brand-name">FormCheck AI</span>
+    <div class="header-right">
+      <span class="badge">BETA</span>
+    </div>
+  </div>
+
+  <!-- HERO (only on step 1) -->
+  <div class="hero" id="heroBlock">
+    <div class="hero-eyebrow">AI 动作分析</div>
+    <div class="hero-title">每一个动作<br>都值得做<em>标准</em></div>
+    <div class="hero-sub">上传你的健身动作图片或视频，AI 即时分析姿势、评分并给出专业改进建议</div>
+  </div>
+
+  <!-- STEP BAR -->
+  <div class="stepbar" id="stepBar">
+    <div class="si active" id="si1"><div class="snum" id="sn1">1</div><div class="slabel">选择动作</div></div>
+    <div class="sline" id="sl1"></div>
+    <div class="si" id="si2"><div class="snum" id="sn2">2</div><div class="slabel">上传</div></div>
+    <div class="sline" id="sl2"></div>
+    <div class="si" id="si3"><div class="snum" id="sn3">3</div><div class="slabel">分析结果</div></div>
+  </div>
+
+  <!-- PANEL 1: SELECT -->
+  <div class="panel active" id="p1">
+    <div class="sec-head">
+      <span class="sec-label">选择动作</span>
+      <span class="sec-sub">点击你要分析的训练动作</span>
+    </div>
+
+    <div class="cat-tabs" id="catTabs">
+      <button class="cat-tab on" onclick="filterCat(this,'all')">全部</button>
+      <button class="cat-tab" onclick="filterCat(this,'core')">核心 · 胸</button>
+      <button class="cat-tab" onclick="filterCat(this,'lower')">腿部 · 臀</button>
+      <button class="cat-tab" onclick="filterCat(this,'back')">背部 · 肩</button>
+      <button class="cat-tab" onclick="filterCat(this,'arm')">手臂</button>
+      <button class="cat-tab" onclick="filterCat(this,'stretch')">拉伸 · 瑜伽</button>
+    </div>
+
+    <div class="move-grid" id="moveGrid">
+      <!-- Core / Chest -->
+      <button class="move-card on" data-cat="core" onclick="pickMove(this,'平板支撑')"><div class="move-icon">🏋</div><div class="move-name">平板支撑</div><div class="move-tag">核心</div></button>
+      <button class="move-card" data-cat="core" onclick="pickMove(this,'俯卧撑')"><div class="move-icon">💪</div><div class="move-name">俯卧撑</div><div class="move-tag">胸·核心</div></button>
+      <button class="move-card" data-cat="core" onclick="pickMove(this,'卧推')"><div class="move-icon">🛋</div><div class="move-name">卧推</div><div class="move-tag">胸</div></button>
+      <button class="move-card" data-cat="core" onclick="pickMove(this,'仰卧起坐')"><div class="move-icon">🔄</div><div class="move-name">仰卧起坐</div><div class="move-tag">腹部</div></button>
+      <button class="move-card" data-cat="core" onclick="pickMove(this,'卷腹')"><div class="move-icon">🌀</div><div class="move-name">卷腹</div><div class="move-tag">腹部</div></button>
+      <button class="move-card" data-cat="core" onclick="pickMove(this,'双杠撑体')"><div class="move-icon">🤸</div><div class="move-name">双杠撑体</div><div class="move-tag">胸·三头</div></button>
+      <!-- Lower -->
+      <button class="move-card" data-cat="lower" onclick="pickMove(this,'深蹲')"><div class="move-icon">🦵</div><div class="move-name">深蹲</div><div class="move-tag">腿·臀</div></button>
+      <button class="move-card" data-cat="lower" onclick="pickMove(this,'箭步蹲')"><div class="move-icon">🚶</div><div class="move-name">箭步蹲</div><div class="move-tag">腿·臀</div></button>
+      <button class="move-card" data-cat="lower" onclick="pickMove(this,'硬拉')"><div class="move-icon">⬆️</div><div class="move-name">硬拉</div><div class="move-tag">背·腿</div></button>
+      <button class="move-card" data-cat="lower" onclick="pickMove(this,'罗马尼亚硬拉')"><div class="move-icon">🏗</div><div class="move-name">罗马尼亚硬拉</div><div class="move-tag">腿·臀</div></button>
+      <button class="move-card" data-cat="lower" onclick="pickMove(this,'臀桥')"><div class="move-icon">🌉</div><div class="move-name">臀桥</div><div class="move-tag">臀</div></button>
+      <button class="move-card" data-cat="lower" onclick="pickMove(this,'腿举')"><div class="move-icon">🦿</div><div class="move-name">腿举</div><div class="move-tag">腿</div></button>
+      <!-- Back / Shoulder -->
+      <button class="move-card" data-cat="back" onclick="pickMove(this,'引体向上')"><div class="move-icon">🧗</div><div class="move-name">引体向上</div><div class="move-tag">背·二头</div></button>
+      <button class="move-card" data-cat="back" onclick="pickMove(this,'俯身飞鸟')"><div class="move-icon">🦅</div><div class="move-name">俯身飞鸟</div><div class="move-tag">背</div></button>
+      <button class="move-card" data-cat="back" onclick="pickMove(this,'哑铃划船')"><div class="move-icon">🚣</div><div class="move-name">哑铃划船</div><div class="move-tag">背</div></button>
+      <button class="move-card" data-cat="back" onclick="pickMove(this,'肩推')"><div class="move-icon">🏋️</div><div class="move-name">肩推</div><div class="move-tag">肩</div></button>
+      <button class="move-card" data-cat="back" onclick="pickMove(this,'侧平举')"><div class="move-icon">✈️</div><div class="move-name">侧平举</div><div class="move-tag">肩</div></button>
+      <button class="move-card" data-cat="back" onclick="pickMove(this,'面拉')"><div class="move-icon">🎯</div><div class="move-name">面拉</div><div class="move-tag">肩·背</div></button>
+      <!-- Arms -->
+      <button class="move-card" data-cat="arm" onclick="pickMove(this,'哑铃弯举')"><div class="move-icon">💪</div><div class="move-name">哑铃弯举</div><div class="move-tag">二头</div></button>
+      <button class="move-card" data-cat="arm" onclick="pickMove(this,'锤式弯举')"><div class="move-icon">🔨</div><div class="move-name">锤式弯举</div><div class="move-tag">二头</div></button>
+      <button class="move-card" data-cat="arm" onclick="pickMove(this,'三头屈伸')"><div class="move-icon">↕️</div><div class="move-name">三头屈伸</div><div class="move-tag">三头</div></button>
+      <button class="move-card" data-cat="arm" onclick="pickMove(this,'颈后臂屈伸')"><div class="move-icon">🤲</div><div class="move-name">颈后臂屈伸</div><div class="move-tag">三头</div></button>
+      <!-- Stretch -->
+      <button class="move-card" data-cat="stretch" onclick="pickMove(this,'下犬式')"><div class="move-icon">🐕</div><div class="move-name">下犬式</div><div class="move-tag">瑜伽</div></button>
+      <button class="move-card" data-cat="stretch" onclick="pickMove(this,'战士一式')"><div class="move-icon">⚔️</div><div class="move-name">战士一式</div><div class="move-tag">瑜伽</div></button>
+      <button class="move-card" data-cat="stretch" onclick="pickMove(this,'猫牛式')"><div class="move-icon">🐈</div><div class="move-name">猫牛式</div><div class="move-tag">瑜伽</div></button>
+    </div>
+
+    <button class="btn-lime" onclick="goStep(2)">继续 →</button>
+  </div>
+
+  <!-- PANEL 2: UPLOAD -->
+  <div class="panel" id="p2">
+    <div class="selected-move-tag" id="selTag">
+      <span>🏋</span><span id="selMoveName">平板支撑</span>
+    </div>
+
+    <div id="dropArea">
+      <div class="upload-wrap" id="dropZone"
+           ondragover="onDragOver(event)"
+           ondragleave="onDragLeave(event)"
+           ondrop="onDrop(event)">
+        <input type="file" id="fileIn" accept="image/*,video/mp4,video/mov,video/webm" onchange="onFileChange(event)">
+        <div class="upload-icon">📸</div>
+        <div class="upload-title">上传图片或视频</div>
+        <div class="upload-sub">拍摄侧面角度效果最佳</div>
+        <div class="fmt-row">
+          <span class="fmt">JPG</span><span class="fmt">PNG</span>
+          <span class="fmt">MP4</span><span class="fmt">MOV</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="prevArea" style="display:none">
+      <div class="preview-card">
+        <div class="preview-media" id="prevMedia"></div>
+        <div class="preview-foot">
+          <div class="preview-fname">📎 <span id="prevName"></span></div>
+          <button class="resel" onclick="clearFile()">重新选择</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="errBanner" style="display:none" class="err-banner">⚠️ <span id="errText">分析失败，请重试</span></div>
+
+    <button class="btn-lime" id="analyzeBtn" onclick="doAnalyze()" disabled>✦ 开始 AI 分析</button>
+    <button class="btn-ghost" onclick="goStep(1)">← 重新选择动作</button>
+  </div>
+
+  <!-- PANEL 3: LOADING -->
+  <div class="panel" id="p3">
+    <div class="load-wrap">
+      <div class="load-ring-outer"><div class="load-ring"></div></div>
+      <div class="load-title">AI 正在分析动作</div>
+      <div class="load-sub" id="loadSub">初始化视觉引擎...</div>
+      <div class="load-steps">
+        <div class="lstep" id="lc1"><div class="ldot"></div>识别人体姿态关键点</div>
+        <div class="lstep" id="lc2"><div class="ldot"></div>检测关节角度与发力</div>
+        <div class="lstep" id="lc3"><div class="ldot"></div>对比生物力学标准</div>
+        <div class="lstep" id="lc4"><div class="ldot"></div>生成专属改进建议</div>
+        <div class="lstep" id="lc5"><div class="ldot"></div>绘制姿态对比图解</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 4: RESULTS -->
+  <div class="panel" id="p4">
+    <div class="result-stack" id="resultStack"></div>
+    <button class="btn-ghost" onclick="fullReset()" style="margin-top:16px">↺ 分析新的动作</button>
+  </div>
+
+</div>
+
+<script>
+// ── STATE ──
+let movement = '平板支撑';
+let movEmoji = '🏋';
+let fileObj = null, b64 = null, isVideo = false;
+
+// ── CATEGORY FILTER ──
+function filterCat(el, cat) {
+  document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('on'));
+  el.classList.add('on');
+  document.querySelectorAll('.move-card').forEach(c => {
+    c.style.display = (cat === 'all' || c.dataset.cat === cat) ? 'flex' : 'none';
+  });
+}
+
+// ── MOVEMENT PICK ──
+function pickMove(el, name) {
+  document.querySelectorAll('.move-card').forEach(c => c.classList.remove('on'));
+  el.classList.add('on');
+  movement = name;
+  movEmoji = el.querySelector('.move-icon').textContent;
+}
+
+// ── STEP NAV ──
+function goStep(n) {
+  [1,2,3,4].forEach(i => document.getElementById('p'+i).classList.remove('active'));
+  document.getElementById('p'+n).classList.add('active');
+  document.getElementById('heroBlock').style.display = n === 1 ? 'block' : 'none';
+  [1,2,3].forEach(i => {
+    const si = document.getElementById('si'+i);
+    const sn = document.getElementById('sn'+i);
+    si.classList.remove('active','done');
+    if (i < n) { si.classList.add('done'); sn.textContent = '✓'; }
+    else if (i === n) { si.classList.add('active'); sn.textContent = i; }
+    else sn.textContent = i;
+    if (i < 3) document.getElementById('sl'+i).classList.toggle('done', i < n);
+  });
+  if (n === 2) {
+    document.getElementById('selMoveName').textContent = movement;
+    document.getElementById('selTag').querySelector('span').textContent = movEmoji;
+  }
+}
+
+// ── FILE ──
+function onDragOver(e) { e.preventDefault(); document.getElementById('dropZone').classList.add('over'); }
+function onDragLeave(e) { document.getElementById('dropZone').classList.remove('over'); }
+function onDrop(e) { e.preventDefault(); document.getElementById('dropZone').classList.remove('over'); if(e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]); }
+function onFileChange(e) { if(e.target.files[0]) loadFile(e.target.files[0]); }
+
+function loadFile(f) {
+  fileObj = f; isVideo = f.type.startsWith('video/');
+  const r = new FileReader();
+  r.onload = ev => {
+    b64 = ev.target.result.split(',')[1];
+    const m = document.getElementById('prevMedia');
+    m.innerHTML = isVideo
+      ? `<video src="${ev.target.result}" controls muted playsinline style="width:100%;max-height:340px;display:block"></video>`
+      : `<img src="${ev.target.result}" style="width:100%;max-height:340px;object-fit:contain;display:block" alt="">`;
+    document.getElementById('prevName').textContent = f.name;
+    document.getElementById('dropArea').style.display = 'none';
+    document.getElementById('prevArea').style.display = 'block';
+    document.getElementById('analyzeBtn').disabled = false;
+    document.getElementById('errBanner').style.display = 'none';
+  };
+  r.readAsDataURL(f);
+}
+
+function clearFile() {
+  fileObj = null; b64 = null;
+  document.getElementById('dropArea').style.display = 'block';
+  document.getElementById('prevArea').style.display = 'none';
+  document.getElementById('fileIn').value = '';
+  document.getElementById('analyzeBtn').disabled = true;
+}
+
+function fullReset() {
+  clearFile(); goStep(1);
+  document.getElementById('resultStack').innerHTML = '';
+  document.getElementById('errBanner').style.display = 'none';
+}
+
+// ── LOADING ANIMATION ──
+const loadTexts = ['识别姿态关键点...','检测关节角度...','对比标准模型...','生成改进建议...','绘制图解...'];
+function animLoad(done) {
+  const ids = ['lc1','lc2','lc3','lc4','lc5'];
+  let i = 0;
+  function next() {
+    if(i>0){document.getElementById(ids[i-1]).classList.remove('active');document.getElementById(ids[i-1]).classList.add('done');}
+    if(i<ids.length){
+      document.getElementById(ids[i]).classList.add('active');
+      document.getElementById('loadSub').textContent = loadTexts[i]||'';
+      i++; setTimeout(next,900);
+    } else setTimeout(done,300);
+  }
+  next();
+}
+function resetLoad() { ['lc1','lc2','lc3','lc4','lc5'].forEach(id=>document.getElementById(id).classList.remove('active','done')); }
+
+// ── ANALYZE ──
+async function doAnalyze() {
+  if(!b64) return;
+  document.getElementById('errBanner').style.display = 'none';
+  goStep(3); resetLoad();
+
+  const prompt = `你是世界顶级运动生物力学专家和专业健身教练（10年以上经验）。请仔细分析图片中的「${movement}」动作。
+
+仅返回如下 JSON，不含任何其他文字或 markdown：
+
+{
+  "score": <1-10精确到0.1>,
+  "grade": "<优秀|良好|中等|需改进>",
+  "dimensions": [
+    {"name":"姿态","score":<0-10>},
+    {"name":"发力","score":<0-10>},
+    {"name":"稳定性","score":<0-10>}
+  ],
+  "overview": "<3-4句，直接描述图中用户动作的实际表现>",
+  "issues": [
+    {"severity":"high","label":"需纠正","text":"<严重问题，用**词**加粗关键词>"},
+    {"severity":"mid","label":"可优化","text":"<中等问题>"},
+    {"severity":"low","label":"做得好","text":"<优点>"}
+  ],
+  "tips": ["<步骤1，50字内>","<步骤2>","<步骤3>","<步骤4>"],
+  "pose": {
+    "issues": ["<问题1，12字内>","<问题2，12字内>"],
+    "good": "<优点，8字内>"
+  }
+}
+
+评分严格，不虚高。`;
+
+  const content = isVideo
+    ? [{type:'text',text:`[用户上传了${movement}的视频]\n\n`+prompt}]
+    : [{type:'image',source:{type:'base64',media_type:fileObj.type||'image/jpeg',data:b64}},{type:'text',text:prompt}];
+
+  let result = null;
+  animLoad(async () => {
+    try {
+      const res = await fetch('/api/analyze', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1800,messages:[{role:'user',content}]})
+      });
+      const json = await res.json();
+      const raw = (json.content||[]).map(b=>b.text||'').join('');
+      result = JSON.parse(raw.replace(/```json|```/g,'').trim());
+    } catch(e){ result=null; }
+
+    goStep(4);
+    if(!result){
+      goStep(2);
+      document.getElementById('errBanner').style.display='flex';
+      document.getElementById('errText').textContent='分析遇到问题，请检查网络后重试';
+      return;
+    }
+    renderResult(result);
+  });
+}
+
+// ── RENDER ──
+function renderResult(d) {
+  const score = parseFloat(d.score)||0;
+  const circ = 2*Math.PI*36;
+  const s = document.getElementById('resultStack');
+
+  s.innerHTML = `
+  <div class="score-card fade-up">
+    <div class="dial-wrap">
+      <svg viewBox="0 0 84 84">
+        <circle class="dial-track" cx="42" cy="42" r="36"/>
+        <circle class="dial-fill" id="dArc" cx="42" cy="42" r="36"/>
+      </svg>
+      <div class="dial-inner">
+        <div class="dial-num" id="dNum">0.0</div>
+        <div class="dial-denom">/10</div>
+      </div>
+    </div>
+    <div class="score-right">
+      <div class="score-grade">${d.grade}</div>
+      <div class="score-move">${movement} · AI评估</div>
+      <div class="dim-rows" id="dimRows"></div>
+    </div>
+  </div>
+
+  <div class="sec-card fade-up-1">
+    <div class="sc-head"><span class="icon">👁</span> 整体评估</div>
+    <div class="overview-text">${d.overview||''}</div>
+  </div>
+
+  <div class="sec-card fade-up-2">
+    <div class="sc-head"><span class="icon">⚡</span> 问题诊断</div>
+    <div id="issuesList"></div>
+    <div class="legend-row">
+      <div class="leg"><div class="leg-dot" style="background:var(--red)"></div>需纠正</div>
+      <div class="leg"><div class="leg-dot" style="background:var(--amber)"></div>可优化</div>
+      <div class="leg"><div class="leg-dot" style="background:var(--green)"></div>做得好</div>
+    </div>
+  </div>
+
+  <div class="sec-card fade-up-3">
+    <div class="sc-head"><span class="icon">📈</span> 提升建议</div>
+    <div id="tipsList"></div>
+  </div>
+
+  <div class="sec-card fade-up-4">
+    <div class="sc-head"><span class="icon">✏️</span> 姿态对比图解</div>
+    <div class="pose-wrap" id="poseDiag"></div>
+    <div class="pose-legend-row">
+      <div class="pose-leg"><div class="pose-leg-line" style="background:var(--red)"></div>问题姿态</div>
+      <div class="pose-leg"><div class="pose-leg-line" style="background:var(--lime)"></div>标准参考线</div>
+      <div class="pose-leg"><div class="pose-leg-line" style="background:var(--amber);"></div>可优化区域</div>
+    </div>
+  </div>`;
+
+  // dim bars
+  const dr = document.getElementById('dimRows');
+  (d.dimensions||[]).forEach(dim=>{
+    const pct = ((parseFloat(dim.score)/10)*100).toFixed(0);
+    dr.innerHTML+=`<div class="dim-r"><div class="dim-l">${dim.name}</div><div class="dim-bar"><div class="dim-fill" data-w="${pct}%"></div></div><div class="dim-v">${parseFloat(dim.score).toFixed(1)}</div></div>`;
+  });
+
+  // issues
+  const il = document.getElementById('issuesList');
+  const sm = {high:['d-h','t-h'],mid:['d-m','t-m'],low:['d-l','t-l']};
+  (d.issues||[]).forEach(iss=>{
+    const [dc,tc]=sm[iss.severity]||sm.mid;
+    il.innerHTML+=`<div class="issue-item"><div class="issue-dot ${dc}"></div><div class="issue-body"><div class="issue-tag ${tc}">${iss.label}</div><div class="issue-txt">${(iss.text||'').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}</div></div></div>`;
+  });
+
+  // tips
+  const tl = document.getElementById('tipsList');
+  (d.tips||[]).forEach((t,i)=>{ tl.innerHTML+=`<div class="tip-item"><div class="tip-n">0${i+1}</div><div class="tip-txt">${t}</div></div>`; });
+
+  // pose
+  buildPose(d, document.getElementById('poseDiag'));
+
+  // animate
+  setTimeout(()=>{
+    document.getElementById('dArc').style.strokeDashoffset = circ-(score/10)*circ;
+    document.querySelectorAll('.dim-fill').forEach(el=>{ el.style.width=el.dataset.w; });
+    let cur=0; const el=document.getElementById('dNum');
+    const t=setInterval(()=>{ cur=Math.min(cur+score/40,score); el.textContent=cur.toFixed(1); if(cur>=score){clearInterval(t);el.textContent=score.toFixed(1);} },32);
+  },80);
+}
+
+// ── POSE DIAGRAMS ──
+function buildPose(d, container) {
+  const iss = (d.pose&&d.pose.issues)||['姿态需调整','发力不足'];
+  const i0=iss[0]||'姿态需调整', i1=iss[1]||'发力不足';
+  const good = (d.pose&&d.pose.good)||'';
+
+  const diagrams = {
+    '平板支撑': ()=>`<svg viewBox="0 0 500 200" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="arr" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#ff5a52"/></marker></defs>
+      <line x1="20" y1="182" x2="480" y2="182" stroke="#2a2a28" stroke-width="1.5"/>
+      <!-- reference line -->
+      <line x1="80" y1="120" x2="440" y2="120" stroke="#c8f230" stroke-width="1" stroke-dasharray="6,4" opacity="0.5"/>
+      <text x="448" y="124" font-size="9" fill="#c8f230" font-family="DM Sans,sans-serif" opacity="0.7">理想线</text>
+      <!-- body: head very low, butt peak -->
+      <circle cx="62" cy="162" r="14" fill="none" stroke="#5a5855" stroke-width="1.5"/>
+      <circle cx="62" cy="148" r="6" fill="none" stroke="#5a5855" stroke-width="1.2"/>
+      <line x1="47" y1="170" x2="85" y2="170" stroke="#5a5855" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="85" cy="170" r="4" fill="#5a5855"/>
+      <line x1="85" y1="170" x2="100" y2="135" stroke="#5a5855" stroke-width="2" stroke-linecap="round"/>
+      <!-- torso rise to butt peak -->
+      <path d="M 100 135 Q 180 105 230 95" fill="none" stroke="#ff5a52" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="230" cy="95" r="7" fill="none" stroke="#ff5a52" stroke-width="2"/>
+      <!-- down to feet -->
+      <path d="M 230 95 Q 310 120 380 148" fill="none" stroke="#5a5855" stroke-width="2" stroke-linecap="round"/>
+      <line x1="380" y1="148" x2="435" y2="176" stroke="#5a5855" stroke-width="2" stroke-linecap="round"/>
+      <!-- v shape indicator -->
+      <path d="M 155 122 Q 193 110 230 95 Q 268 108 300 120" fill="none" stroke="#ff5a52" stroke-width="0.8" stroke-dasharray="2,2" opacity="0.6"/>
+      <!-- annotation head -->
+      <line x1="62" y1="144" x2="35" y2="108" stroke="#ff5a52" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#arr)"/>
+      <rect x="0" y="84" width="96" height="26" rx="5" fill="rgba(255,90,82,0.12)" stroke="rgba(255,90,82,0.3)" stroke-width="0.8"/>
+      <text x="6" y="101" font-size="9.5" fill="#ff5a52" font-family="DM Sans,sans-serif">① ${i0}</text>
+      <!-- annotation butt -->
+      <line x1="230" y1="88" x2="250" y2="56" stroke="#ff5a52" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#arr)"/>
+      <rect x="218" y="33" width="110" height="26" rx="5" fill="rgba(255,90,82,0.12)" stroke="rgba(255,90,82,0.3)" stroke-width="0.8"/>
+      <text x="224" y="50" font-size="9.5" fill="#ff5a52" font-family="DM Sans,sans-serif">② ${i1}</text>
+      <!-- good point -->
+      ${good?`<rect x="340" y="155" width="90" height="22" rx="5" fill="rgba(52,212,122,0.1)" stroke="rgba(52,212,122,0.25)" stroke-width="0.8"/>
+      <text x="346" y="170" font-size="9" fill="#34d47a" font-family="DM Sans,sans-serif">✓ ${good}</text>`:''}
+    </svg>`,
+
+    '深蹲': ()=>`<svg viewBox="0 0 500 220" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="arr2" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#ff5a52"/></marker></defs>
+      <line x1="20" y1="200" x2="480" y2="200" stroke="#2a2a28" stroke-width="1.5"/>
+      <circle cx="220" cy="38" r="16" fill="none" stroke="#5a5855" stroke-width="1.5"/>
+      <!-- torso forward lean -->
+      <line x1="220" y1="54" x2="200" y2="115" stroke="#ff5a52" stroke-width="2.5" stroke-linecap="round"/>
+      <!-- ideal vertical -->
+      <line x1="220" y1="54" x2="220" y2="115" stroke="#c8f230" stroke-width="1" stroke-dasharray="4,3" opacity="0.5"/>
+      <circle cx="200" cy="115" r="5" fill="#5a5855"/>
+      <!-- thighs -->
+      <line x1="200" y1="115" x2="172" y2="170" stroke="#5a5855" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="200" y1="115" x2="228" y2="170" stroke="#5a5855" stroke-width="2.5" stroke-linecap="round"/>
+      <!-- knees caving -->
+      <circle cx="172" cy="170" r="6" fill="none" stroke="#ff5a52" stroke-width="2"/>
+      <circle cx="228" cy="170" r="6" fill="none" stroke="#ff5a52" stroke-width="2"/>
+      <!-- knee arrows pointing inward -->
+      <line x1="172" y1="170" x2="190" y2="170" stroke="#ff5a52" stroke-width="1.5" stroke-dasharray="2,2"/>
+      <line x1="228" y1="170" x2="210" y2="170" stroke="#ff5a52" stroke-width="1.5" stroke-dasharray="2,2"/>
+      <!-- shins -->
+      <line x1="172" y1="170" x2="162" y2="198" stroke="#5a5855" stroke-width="2" stroke-linecap="round"/>
+      <line x1="228" y1="170" x2="238" y2="198" stroke="#5a5855" stroke-width="2" stroke-linecap="round"/>
+      <!-- annotation lean -->
+      <line x1="210" y1="85" x2="270" y2="68" stroke="#ff5a52" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#arr2)"/>
+      <rect x="272" y="52" width="108" height="26" rx="5" fill="rgba(255,90,82,0.12)" stroke="rgba(255,90,82,0.3)" stroke-width="0.8"/>
+      <text x="278" y="69" font-size="9.5" fill="#ff5a52" font-family="DM Sans,sans-serif">① ${i0}</text>
+      <!-- annotation knees -->
+      <line x1="155" y1="172" x2="100" y2="155" stroke="#ff5a52" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#arr2)"/>
+      <rect x="4" y="143" width="98" height="26" rx="5" fill="rgba(255,90,82,0.12)" stroke="rgba(255,90,82,0.3)" stroke-width="0.8"/>
+      <text x="10" y="160" font-size="9.5" fill="#ff5a52" font-family="DM Sans,sans-serif">② ${i1}</text>
+      <text x="240" y="90" font-size="9" fill="#c8f230" font-family="DM Sans,sans-serif" opacity="0.7">标准垂直线</text>
+    </svg>`,
+
+    '俯卧撑': ()=>`<svg viewBox="0 0 500 190" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="arr3" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#ff5a52"/></marker></defs>
+      <line x1="20" y1="175" x2="480" y2="175" stroke="#2a2a28" stroke-width="1.5"/>
+      <line x1="68" y1="108" x2="420" y2="108" stroke="#c8f230" stroke-width="1" stroke-dasharray="6,4" opacity="0.5"/>
+      <circle cx="50" cy="92" r="13" fill="none" stroke="#5a5855" stroke-width="1.5"/>
+      <line x1="50" y1="105" x2="62" y2="112" stroke="#5a5855" stroke-width="2" stroke-linecap="round"/>
+      <line x1="62" y1="112" x2="62" y2="168" stroke="#5a5855" stroke-width="2.5" stroke-linecap="round"/>
+      <!-- arms elbows flared -->
+      <line x1="62" y1="112" x2="42" y2="145" stroke="#f5a623" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="42" cy="145" r="5" fill="none" stroke="#f5a623" stroke-width="1.8"/>
+      <line x1="42" y1="145" x2="34" y2="168" stroke="#5a5855" stroke-width="1.8" stroke-linecap="round"/>
+      <!-- torso sagging -->
+      <path d="M 62 112 Q 220 138 380 112" fill="none" stroke="#ff5a52" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="380" y1="112" x2="400" y2="145" stroke="#5a5855" stroke-width="2.2" stroke-linecap="round"/>
+      <line x1="400" y1="145" x2="428" y2="172" stroke="#5a5855" stroke-width="2" stroke-linecap="round"/>
+      <!-- sag arrow -->
+      <line x1="220" y1="130" x2="220" y2="148" stroke="#ff5a52" stroke-width="1.5" stroke-dasharray="3,2" marker-end="url(#arr3)"/>
+      <rect x="166" y="150" width="110" height="24" rx="5" fill="rgba(255,90,82,0.12)" stroke="rgba(255,90,82,0.3)" stroke-width="0.8"/>
+      <text x="172" y="166" font-size="9.5" fill="#ff5a52" font-family="DM Sans,sans-serif">① ${i0}</text>
+      <!-- elbow annotation -->
+      <line x1="36" y1="138" x2="12" y2="118" stroke="#f5a623" stroke-width="1" stroke-dasharray="3,2"/>
+      <rect x="2" y="102" width="98" height="24" rx="5" fill="rgba(245,166,35,0.1)" stroke="rgba(245,166,35,0.25)" stroke-width="0.8"/>
+      <text x="8" y="118" font-size="9.5" fill="#f5a623" font-family="DM Sans,sans-serif">② ${i1}</text>
+      ${good?`<rect x="320" y="88" width="90" height="22" rx="5" fill="rgba(52,212,122,0.1)" stroke="rgba(52,212,122,0.25)" stroke-width="0.8"/>
+      <text x="326" y="103" font-size="9" fill="#34d47a" font-family="DM Sans,sans-serif">✓ ${good}</text>`:''}
+    </svg>`,
+
+    '硬拉': ()=>`<svg viewBox="0 0 500 230" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="arr4" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#ff5a52"/></marker></defs>
+      <line x1="20" y1="210" x2="480" y2="210" stroke="#2a2a28" stroke-width="1.5"/>
+      <circle cx="205" cy="35" r="16" fill="none" stroke="#5a5855" stroke-width="1.5"/>
+      <!-- spine rounded -->
+      <path d="M 205 51 Q 192 90 182 138" fill="none" stroke="#ff5a52" stroke-width="2.5" stroke-linecap="round"/>
+      <!-- ideal spine -->
+      <line x1="205" y1="51" x2="195" y2="138" stroke="#c8f230" stroke-width="1" stroke-dasharray="4,3" opacity="0.5"/>
+      <circle cx="182" cy="138" r="5" fill="#5a5855"/>
+      <!-- legs -->
+      <line x1="182" y1="138" x2="158" y2="195" stroke="#5a5855" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="182" y1="138" x2="206" y2="195" stroke="#5a5855" stroke-width="2.5" stroke-linecap="round"/>
+      <!-- arms + bar away from body -->
+      <line x1="188" y1="95" x2="255" y2="150" stroke="#f5a623" stroke-width="2" stroke-linecap="round"/>
+      <rect x="250" y="148" width="68" height="9" rx="4" fill="none" stroke="#f5a623" stroke-width="1.8"/>
+      <!-- ideal bar close to body -->
+      <line x1="188" y1="95" x2="205" y2="148" stroke="#c8f230" stroke-width="1" stroke-dasharray="3,3" opacity="0.5"/>
+      <!-- annotation spine -->
+      <line x1="196" y1="78" x2="256" y2="58" stroke="#ff5a52" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#arr4)"/>
+      <rect x="258" y="43" width="105" height="26" rx="5" fill="rgba(255,90,82,0.12)" stroke="rgba(255,90,82,0.3)" stroke-width="0.8"/>
+      <text x="264" y="60" font-size="9.5" fill="#ff5a52" font-family="DM Sans,sans-serif">① ${i0}</text>
+      <!-- annotation bar -->
+      <line x1="260" y1="160" x2="340" y2="170" stroke="#f5a623" stroke-width="1" stroke-dasharray="3,2"/>
+      <rect x="342" y="158" width="105" height="26" rx="5" fill="rgba(245,166,35,0.1)" stroke="rgba(245,166,35,0.25)" stroke-width="0.8"/>
+      <text x="348" y="175" font-size="9.5" fill="#f5a623" font-family="DM Sans,sans-serif">② ${i1}</text>
+    </svg>`,
+
+    '引体向上': ()=>`<svg viewBox="0 0 500 240" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="arr5" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#ff5a52"/></marker></defs>
+      <!-- bar -->
+      <rect x="100" y="18" width="300" height="8" rx="4" fill="#3a3a38"/>
+      <line x1="20" y1="232" x2="480" y2="232" stroke="#2a2a28" stroke-width="1.5"/>
+      <!-- hands on bar -->
+      <circle cx="150" cy="22" r="6" fill="none" stroke="#5a5855" stroke-width="1.5"/>
+      <circle cx="350" cy="22" r="6" fill="none" stroke="#5a5855" stroke-width="1.5"/>
+      <!-- arms -->
+      <line x1="150" y1="28" x2="185" y2="62" stroke="#5a5855" stroke-width="2.2" stroke-linecap="round"/>
+      <line x1="350" y1="28" x2="315" y2="62" stroke="#5a5855" stroke-width="2.2" stroke-linecap="round"/>
+      <!-- head -->
+      <circle cx="250" cy="68" r="16" fill="none" stroke="#5a5855" stroke-width="1.5"/>
+      <!-- neck + torso -->
+      <line x1="250" y1="84" x2="250" y2="140" stroke="#5a5855" stroke-width="2.5" stroke-linecap="round"/>
+      <!-- legs swinging -->
+      <path d="M 250 140 Q 230 178 240 215" fill="none" stroke="#ff5a52" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M 250 140 Q 270 178 260 215" fill="none" stroke="#ff5a52" stroke-width="2.2" stroke-linecap="round"/>
+      <!-- ideal straight legs -->
+      <line x1="250" y1="140" x2="242" y2="225" stroke="#c8f230" stroke-width="1" stroke-dasharray="4,3" opacity="0.5"/>
+      <line x1="250" y1="140" x2="258" y2="225" stroke="#c8f230" stroke-width="1" stroke-dasharray="4,3" opacity="0.5"/>
+      <!-- annotation 1 -->
+      <line x1="240" y1="180" x2="170" y2="165" stroke="#ff5a52" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#arr5)"/>
+      <rect x="52" y="153" width="118" height="26" rx="5" fill="rgba(255,90,82,0.12)" stroke="rgba(255,90,82,0.3)" stroke-width="0.8"/>
+      <text x="58" y="170" font-size="9.5" fill="#ff5a52" font-family="DM Sans,sans-serif">① ${i0}</text>
+      <!-- annotation 2 -->
+      <line x1="185" y1="62" x2="130" y2="48" stroke="#f5a623" stroke-width="1" stroke-dasharray="3,2"/>
+      <rect x="20" y="35" width="112" height="26" rx="5" fill="rgba(245,166,35,0.1)" stroke="rgba(245,166,35,0.25)" stroke-width="0.8"/>
+      <text x="26" y="52" font-size="9.5" fill="#f5a623" font-family="DM Sans,sans-serif">② ${i1}</text>
+    </svg>`
+  };
+
+  const svgFn = diagrams[movement] || (() => buildGenericSVG(i0, i1, good, movement));
+  container.innerHTML = svgFn();
+}
+
+function buildGenericSVG(i0, i1, good, name) {
+  return `<svg viewBox="0 0 500 210" xmlns="http://www.w3.org/2000/svg">
+    <line x1="20" y1="192" x2="480" y2="192" stroke="#2a2a28" stroke-width="1.5"/>
+    <circle cx="240" cy="48" r="18" fill="none" stroke="#5a5855" stroke-width="1.8"/>
+    <line x1="240" y1="66" x2="240" y2="128" stroke="#ff5a52" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="240" y1="90" x2="205" y2="118" stroke="#f5a623" stroke-width="2" stroke-linecap="round"/>
+    <line x1="240" y1="90" x2="275" y2="118" stroke="#f5a623" stroke-width="2" stroke-linecap="round"/>
+    <line x1="240" y1="128" x2="220" y2="188" stroke="#5a5855" stroke-width="2.2" stroke-linecap="round"/>
+    <line x1="240" y1="128" x2="260" y2="188" stroke="#5a5855" stroke-width="2.2" stroke-linecap="round"/>
+    <line x1="240" y1="66" x2="240" y2="128" stroke="#c8f230" stroke-width="1.2" stroke-dasharray="4,3" opacity="0.5"/>
+    <rect x="50" y="78" width="110" height="26" rx="5" fill="rgba(255,90,82,0.12)" stroke="rgba(255,90,82,0.3)" stroke-width="0.8"/>
+    <text x="56" y="95" font-size="9.5" fill="#ff5a52" font-family="DM Sans,sans-serif">① ${i0}</text>
+    <rect x="310" y="90" width="110" height="26" rx="5" fill="rgba(245,166,35,0.1)" stroke="rgba(245,166,35,0.25)" stroke-width="0.8"/>
+    <text x="316" y="107" font-size="9.5" fill="#f5a623" font-family="DM Sans,sans-serif">② ${i1}</text>
+    <text x="240" y="168" font-size="11" fill="#3a3a38" font-family="DM Sans,sans-serif" text-anchor="middle">${name} · 姿态图解</text>
+    ${good?`<rect x="340" y="160" width="90" height="22" rx="5" fill="rgba(52,212,122,0.1)" stroke="rgba(52,212,122,0.25)" stroke-width="0.8"/><text x="346" y="175" font-size="9" fill="#34d47a" font-family="DM Sans,sans-serif">✓ ${good}</text>`:''}
+  </svg>`;
+}
+</script>
+</body>
+</html>
